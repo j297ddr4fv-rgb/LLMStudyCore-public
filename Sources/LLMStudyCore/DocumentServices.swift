@@ -55,7 +55,10 @@ enum DocumentExtractor {
 
     static func extractPPTXText(from url: URL) throws -> String {
         #if canImport(ZIPFoundation)
-        guard let archive = Archive(url: url, accessMode: .read) else {
+        let archive: Archive
+        do {
+            archive = try Archive(url: url, accessMode: .read)
+        } catch {
             throw DocumentExtractionError.invalidPPTX
         }
 
@@ -87,7 +90,7 @@ enum DocumentExtractor {
     }
 
     #if canImport(ZIPFoundation)
-    private static func extractArchiveEntry(_ entry: Archive.Entry, archive: Archive) -> String? {
+    private static func extractArchiveEntry(_ entry: Entry, archive: Archive) -> String? {
         var data = Data()
         _ = try? archive.extract(entry) { chunk in
             data.append(chunk)
@@ -125,4 +128,3 @@ enum DocumentExtractor {
             .replacingOccurrences(of: "&apos;", with: "'")
     }
 }
-
